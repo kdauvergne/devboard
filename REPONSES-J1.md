@@ -52,3 +52,18 @@ C'est également des tests unitaires.
 
 - Réviser un code avant de le merger définitivement au code principal afin d'éviter tout conflit.
 - Isoler le travail : réserver une branche par fonctionnalité, ce qui permet d'avancer sur plusieurs fonctionnalités en même temps sans se marcher dessus, même en développeur seul.
+
+### Q12. Pourquoi le workflow commence-t-il par actions/checkout ?
+
+Car GitHubActions démarre sur une machine virtuelle. actions/checkout a pour fonction de cloner le dépôt sur cette machine virtuelle pour pouvoir lancer les étapes suivantes du workflow.
+
+### Q13. Quand le lint a échoué, l'étape « Tests » s'est-elle exécutée ? Pourquoi ?
+
+Non car l'étape Tests est après le lint. Le job s'exécute dans l'ordre. Si une étape échoue (renvoie un code de sortie autre que 0), les étapes suivantes sont ignorées et le job est marqué en échec.
+
+### Q14. Décrivez, en 4 étapes, votre démarche face à un pipeline rouge.
+
+- Étape 1 : identifier l'échec. Dans l'onglet Actions, je vérifie à quelle étape du job il y a eu un échec.
+- Étape 2 : je regarde dans le détail cette étape. Grâce aux logs, j'identifie le fichier, la ligne, ou le test qui a échoué.
+- Étape 3 : je corrige l'erreur et je test en local.
+- Étape 4 : je fais une PR et je check que la pipeline passe bien au vert cette fois-ci.
