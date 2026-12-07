@@ -47,3 +47,8 @@ L'outil de CI lit le code de sortie, si c'est un 0 il continue sa pipeline, si c
 Pour api/tests/ il s'agit de tests unitaires. (ex : crée une tâche, renvoie une liste vide au départ, marque une tâche comme faite...). Ils permettent de tester que toutes les routes HTTP sont bien configurées et que l'API fonctionne comme prévu.
 Pour front/tests/unit/, ils testent un seul composant, TaskItem : il affiche le titre, applique la classe done quand la tâche est faite, et émet toggle ou remove lors d'un clic.
 C'est également des tests unitaires.
+
+### Q11. Citez deux avantages de la pull request par rapport à un push direct sur main, même pour un développeur seul.
+
+- Réviser un code avant de le merger définitivement au code principal afin d'éviter tout conflit.
+- Isoler le travail : réserver une branche par fonctionnalité, ce qui permet d'avancer sur plusieurs fonctionnalités en même temps sans se marcher dessus, même en développeur seul.
