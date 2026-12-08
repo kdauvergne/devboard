@@ -1,3 +1,5 @@
+![CI](https://github.com/kdauvergne/devboard/actions/workflows/ci.yml/badge.svg)
+
 # DevBoard
 
 Petite application de gestion de tâches qui sert de **fil rouge** au module Déploiement / DevOps (CDA).
@@ -11,21 +13,21 @@ Navigateur ──► front (nginx :8080) ──┬──► fichiers statiques V
                                      └──► /api/*  ──► api (Node/Express :3000) ──► data/tasks.json
 ```
 
-| Dossier | Contenu |
-|---|---|
-| `api/` | API REST Express, stockage dans un fichier JSON, tests Vitest + Supertest |
-| `front/` | Front Vue 3 / Vite, tests unitaires Vitest, tests E2E Cypress, config nginx |
-| `docker-compose.yml` | Stack complète (front + api + volume de données) |
+| Dossier              | Contenu                                                                     |
+| -------------------- | --------------------------------------------------------------------------- |
+| `api/`               | API REST Express, stockage dans un fichier JSON, tests Vitest + Supertest   |
+| `front/`             | Front Vue 3 / Vite, tests unitaires Vitest, tests E2E Cypress, config nginx |
+| `docker-compose.yml` | Stack complète (front + api + volume de données)                            |
 
 ### Routes de l'API
 
-| Méthode | Route | Rôle |
-|---|---|---|
-| GET | `/api/health` | État de l'application et version déployée |
-| GET | `/api/tasks` | Liste des tâches |
-| POST | `/api/tasks` | Créer une tâche (`{ "title": "..." }`) |
-| PATCH | `/api/tasks/:id` | Modifier une tâche (`{ "done": true }`) |
-| DELETE | `/api/tasks/:id` | Supprimer une tâche |
+| Méthode | Route            | Rôle                                      |
+| ------- | ---------------- | ----------------------------------------- |
+| GET     | `/api/health`    | État de l'application et version déployée |
+| GET     | `/api/tasks`     | Liste des tâches                          |
+| POST    | `/api/tasks`     | Créer une tâche (`{ "title": "..." }`)    |
+| PATCH   | `/api/tasks/:id` | Modifier une tâche (`{ "done": true }`)   |
+| DELETE  | `/api/tasks/:id` | Supprimer une tâche                       |
 
 ## Lancer la stack complète (Docker)
 
@@ -49,9 +51,9 @@ Le front est alors sur http://localhost:5173 (Vite relaie `/api` vers le port 30
 
 ## Qualité et tests
 
-| Commande (dans `api/` ou `front/`) | Rôle |
-|---|---|
-| `npm run lint` | Analyse statique du code (ESLint) |
-| `npm test` | Tests unitaires / d'intégration (Vitest) |
-| `npm run test:coverage` | Tests + rapport de couverture |
-| `npm run cy:run` (front, stack lancée) | Tests de bout en bout (Cypress) |
+| Commande (dans `api/` ou `front/`)     | Rôle                                     |
+| -------------------------------------- | ---------------------------------------- |
+| `npm run lint`                         | Analyse statique du code (ESLint)        |
+| `npm test`                             | Tests unitaires / d'intégration (Vitest) |
+| `npm run test:coverage`                | Tests + rapport de couverture            |
+| `npm run cy:run` (front, stack lancée) | Tests de bout en bout (Cypress)          |
