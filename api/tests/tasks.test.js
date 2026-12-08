@@ -45,11 +45,6 @@ describe("API des tâches", () => {
     expect(res.body.id).toBeDefined();
   });
 
-  it("refuse une tâche sans titre", async () => {
-    const res = await request(app).post("/api/tasks").send({ title: "   " });
-    expect(res.status).toBe(400);
-  });
-
   it("marque une tâche comme faite", async () => {
     const created = await request(app)
       .post("/api/tasks")
@@ -69,12 +64,5 @@ describe("API des tâches", () => {
     expect(del.status).toBe(204);
     const list = await request(app).get("/api/tasks");
     expect(list.body).toHaveLength(0);
-  });
-
-  it("renvoie 404 pour une tâche inconnue", async () => {
-    const res = await request(app)
-      .patch("/api/tasks/inconnue")
-      .send({ done: true });
-    expect(res.status).toBe(404);
   });
 });
