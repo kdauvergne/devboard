@@ -46,7 +46,7 @@ jobs:
     name: Front - lint, tests et build
     runs-on: ubuntu-latest
     defaults:
-      run:
+        run:
         working-directory: front
     env:
       CYPRESS_INSTALL_BINARY: 0 # pas de navigateur Cypress dans ce job
@@ -72,6 +72,7 @@ jobs:
 
       - name: Build
         run: npm run build
+        
   e2e:
     name: Tests de bout en bout (Cypress)
     needs: [api, front] # ne démarre que si les deux jobs sont verts
