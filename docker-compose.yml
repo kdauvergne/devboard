@@ -4,11 +4,13 @@
 
 services:
   api:
-    build: ./api
-    environment:
-      APP_VERSION: ${APP_VERSION:-dev}
+    build:
+      context: ./api
+      args:
+        APP_VERSION: ${APP_VERSION:-dev} # gravée dans l'image au build
+
     volumes:
-      - devboard-data:/app/data   # les tâches survivent à un redémarrage
+      - devboard-data:/app/data # les tâches survivent à un redémarrage
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
       interval: 10s
