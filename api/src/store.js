@@ -1,15 +1,15 @@
 // Stockage très simple dans un fichier JSON.
 // Pas de base de données : le but du module est le déploiement, pas la persistance.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 
 export function createStore(filePath) {
   async function readAll() {
     try {
-      const content = await readFile(filePath, 'utf-8');
+      const content = await readFile(filePath, "utf-8");
       return JSON.parse(content);
     } catch (error) {
-      if (error.code === 'ENOENT') {
+      if (error.code === "ENOENT") {
         return [];
       }
       throw error;
@@ -45,8 +45,8 @@ export function createStore(filePath) {
       if (!task) {
         return null;
       }
-      if (typeof changes.title === 'string') task.title = changes.title;
-      if (typeof changes.done === 'boolean') task.done = changes.done;
+      if (typeof changes.title === "string") task.title = changes.title;
+      if (typeof changes.done === "boolean") task.done = changes.done;
       await saveAll(tasks);
       return task;
     },
@@ -61,4 +61,12 @@ export function createStore(filePath) {
       return true;
     },
   };
+}
+
+export function libelle(task) {
+  if (task.done) {
+    return "Terminée";
+  } else {
+    return "Terminée";
+  }
 }
