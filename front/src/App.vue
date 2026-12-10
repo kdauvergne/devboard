@@ -51,7 +51,7 @@ onMounted(load);
     <form data-cy="task-form" @submit.prevent="addTask">
       <label for="new-task" class="visually-hidden">Nouvelle tâche</label>
       <input id="new-task" v-model="newTitle" placeholder="Nouvelle tâche…" maxlength="120" data-cy="task-input">
-      <button type="submit">Ajouteeeer</button>
+      <button type="submit">Ajouter</button>
     </form>
 
     <p v-if="error" class="error" role="alert" data-cy="error">{{ error }}</p>
