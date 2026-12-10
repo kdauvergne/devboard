@@ -6,6 +6,12 @@ on:
     branches: [main] # chaque fusion sur main : image + déploiement en staging
     tags: ["v*.*.*"] # chaque tag de version : image + déploiement en production
 
+  workflow_dispatch: # bouton "Run workflow" : redéployer une version en production
+    inputs:
+      version:
+        description: "Version à déployer en production, par exemple 1.1.0"
+        required: true
+
 # Droits du jeton GITHUB_TOKEN : lecture seule par défaut
 permissions:
   contents: read
@@ -13,6 +19,8 @@ permissions:
 jobs:
   image:
     name: Image ${{ matrix.service }}
+    if: github.event_name != 'workflow_dispatch' # un retour arrière ne reconstruit rien
+
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -102,3 +110,54 @@ jobs:
       - name: Faire le ménage dans les vieilles images
         if: always()
         run: docker image prune -f
+
+  production:
+    name: Déployer en production
+    needs: image
+    # Sur un tag, après les images ; ou sur le bouton "Run workflow" (le job image est alors sauté)
+    if: >-
+      ${{ !failure() && !cancelled() &&
+      (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    environment: production # secrets de production et approbation
+    concurrency: production
+    steps:
+      - name: Version à déployer
+        env:
+          VERSION_DEMANDEE: ${{ inputs.version }} # jamais ${{ }} directement dans un script
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="$VERSION_DEMANDEE"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Version déployée : $VERSION"
+
+      - name: Déclencher les déploiements Render
+        env:
+          HOOK_API: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+          HOOK_FRONT: ${{ secrets.RENDER_DEPLOY_HOOK_FRONT }}
+        run: |
+          REPO="${GITHUB_REPOSITORY,,}"
+          IMG_API=$(jq -rn --arg v "ghcr.io/${REPO}-api:${VERSION}" '$v|@uri')
+          IMG_FRONT=$(jq -rn --arg v "ghcr.io/${REPO}-front:${VERSION}" '$v|@uri')
+          curl -fsS -X POST "${HOOK_API}&imgURL=${IMG_API}"
+          curl -fsS -X POST "${HOOK_FRONT}&imgURL=${IMG_FRONT}"
+
+      - name: Attendre que la nouvelle version réponde
+        env:
+          PROD_URL: ${{ vars.PROD_URL }}
+        run: |
+          for i in $(seq 1 30); do
+            : > sante.txt    # vider la réponse de l'essai précédent
+            # Le code HTTP dans CODE, le corps de la réponse dans sante.txt
+            CODE=$(curl -s -o sante.txt -w '%{http_code}' "${PROD_URL}/api/health" || true)
+            if grep -q "\"version\":\"${VERSION}\"" sante.txt; then
+              echo "Version ${VERSION} en ligne"; exit 0
+            fi
+            # Le début de la réponse, sans balises HTML ni retours à la ligne
+            CORPS=$(sed 's/<[^>]*>//g' sante.txt | tr -s '[:space:]' ' ' | cut -c1-120)
+            echo "Essai $i/30 - HTTP ${CODE} - ${CORPS# }"; sleep 20
+          done
+          echo "La version ${VERSION} ne répond pas après 10 minutes"; exit 1
